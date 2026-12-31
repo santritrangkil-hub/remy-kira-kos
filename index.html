@@ -84,6 +84,14 @@ label{font-size:13px;color:var(--tx);display:inline-flex;align-items:center;gap:
   .nav button small{font-size:9px}
   .main{padding:14px 12px 110px}
 }
+/* calmer look: white cards with thin lines, one strong box, plain labels */
+:root{--mu:#6b6789;--g:#1c7d57;--y:#9a6200;--r:#c5303f}
+.side{border-radius:0;background:var(--p2)}.nav button{border-radius:12px;opacity:.85}.nav button.on{box-shadow:none}.nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.nav button small{font-size:11px}
+.hero{background:none;color:var(--tx);box-shadow:none;padding:0;margin-bottom:20px}.hero img{width:44px;height:44px;border-radius:10px}.hero h1{font-size:18px;letter-spacing:.06em}.hero .sub{opacity:1;color:var(--mu);font-size:13px}.hero .sub a{color:var(--p2)}.hero button.b.light{border:1px solid var(--ln)}
+.box,.kpi{box-shadow:none;border:1px solid #e0ddef;border-radius:16px}.box h3{font-size:16px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--tx)}.kpi span{font-size:14px;text-transform:none;letter-spacing:0}.kpi b{font-size:24px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.kpi.hero2{background:var(--p2)}.kpi.pink{background:var(--card);color:var(--tx)}.kpi.pink span{color:var(--mu)}
+.dn1{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:12px}.dn1 .kpi b{white-space:nowrap;font-size:clamp(19px,1.9vw,24px)}.dn1 .kpi{display:flex;flex-direction:column;justify-content:space-between;gap:14px;padding:16px}.dhero{background:var(--p2);color:#fff;border-radius:16px;padding:18px 20px}.dhero span{font-size:14px;color:#dcd7ff}.dhero b{display:block;font-size:clamp(34px,4vw,44px);line-height:1.1;letter-spacing:-.03em;margin-top:10px;font-variant-numeric:tabular-nums}
+.box{margin-bottom:12px}.grid{gap:12px;margin-bottom:12px}.twocol{gap:12px}th{font-size:13px;text-transform:none;letter-spacing:0}td{font-variant-numeric:tabular-nums}button.b{background:var(--p2)}button.b.ghost,button.b.light{background:#fff}.seg button.on{background:var(--p2)}.pill{border-radius:6px}table.pl{min-width:0}
+@media(max-width:900px){.dn1{grid-template-columns:repeat(2,minmax(0,1fr))}.dhero{grid-column:1/-1}}@media(max-width:760px){.nav button small{font-size:10px}.hero .right{margin-left:0}}
 </style>
 </head>
 <body>
@@ -176,7 +184,8 @@ function st(ds){let cups=0,rev=0,cg=0,cat={};
   return{cups,rev,cg,cat};
 }
 const TABS=[['h','Home'],['d','Drinks'],['fo','Food'],['i','Ingredients'],['s','Sales'],['f','Fixed costs'],['p','P&L']];
-const ICON={h:'🏠',d:'☕',fo:'🍽️',i:'🧂',s:'🧾',f:'🏷️',p:'📊'};
+const IC=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const ICON={h:IC('<path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/>'),d:IC('<path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3v3M12 3v3"/>'),fo:IC('<path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 3c-2 1-3 4-3 7h3v11"/>'),i:IC('<path d="M8 3h8M9 3v5l-4 9a3 3 0 0 0 3 4h8a3 3 0 0 0 3-4l-4-9V3M7 14h10"/>'),s:IC('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>'),f:IC('<path d="M3 12V4h8l10 10-8 8z"/><circle cx="8" cy="9" r="1.4"/>'),p:IC('<path d="M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6"/>')};
 const MONTHS=m=>{if(!m)return '';const [y,mm]=m.split('-');return new Date(+y,+mm-1,1).toLocaleString('en',{month:'long',year:'numeric'})};
 
 function vH(){
@@ -287,9 +296,8 @@ function vF(){
 }
 
 function vP(){
-  const p=st(dates(S.m)),fx=FX(),gp=p.rev-p.cg,np=gp-fx,gmp=p.rev?gp/p.rev*100:0,nm=p.rev?np/p.rev*100:0,be=gmp>0?fx/(gmp/100):0;
+  const p=st(dates(S.m)),fx=FX(),gp=p.rev-p.cg,np=gp-fx,gmp=p.rev?gp/p.rev*100:0,nm=p.rev?np/p.rev*100:0;
   let h=box('Month',`<div class=bar style="margin:0">${mon(S.m)}<label>Oat-milk share of sales % <input type=number class=n value="${S.os}" data-a=os></label><button class="b ghost" data-c=pdf data-s=pl>Download PDF</button></div>`);
-  h+=`<div class=grid>${kpi('Revenue',rm(p.rev))}${kpi('Gross margin',gmp.toFixed(1)+'%','',cl(gmp))}${kpi('Net profit',rm(np),'',np>=0?'g':'r')}${kpi('Break-even revenue',rm(be))}</div>`;
   if(!p.rev)return h+'<p class=note>No sales for this month yet. Add them in the Sales tab.</p>';
   let rows=`<tr class=t><td>Revenue (${p.cups} cups)<td>${f2(p.rev)}</tr>`;
   Object.entries(p.cat).forEach(([k,a])=>{rows+=`<tr class=i><td>${esc(k)}<td>${f2(a[0])}</tr>`});
@@ -305,7 +313,7 @@ function go(){
   const p=st(dates(S.m)),fx=FX(),gp=p.rev-p.cg,np=gp-fx,gmp=p.rev?gp/p.rev*100:0;
   const nav=`<nav class=side><div class=nav>${TABS.map(([k,l])=>`<button class="${S.t==k?'on':''}" data-c=t data-s=${k} title="${l}"><span>${ICON[k]}</span><small>${l}</small></button>`).join('')}</div></nav>`;
   const hero=`<header class=hero><img src="${LOGO}" alt="Remy Kira Kos logo"><div><h1>REMY KIRA KOS</h1><div class=sub>Costing · Sales · P&amp;L · RM · <span id=sync>${esc(status)}</span> · <a href=# data-c=rs>reset to original</a></div></div><div class=right><button class="b light" data-c=pdf data-s=all>Full report PDF</button></div></header>`;
-  const strip=`<div class=grid>${kpi('Revenue · '+MONTHS(S.m),rm(p.rev),'hero2')}${kpi('Gross margin',gmp.toFixed(1)+'%','',p.rev?cl(gmp):'')}${kpi('Net profit',rm(np),'pink')}${kpi('Cups',p.cups)}</div>`;
+  const strip=`<div class=dn1><section class=dhero><span>Revenue · ${MONTHS(S.m)}</span><b>${rm(p.rev)}</b></section>${kpi('Net profit',rm(np),'',p.rev?(np>=0?'g':'r'):'')}${kpi('Gross margin',gmp.toFixed(1)+'%','',p.rev?cl(gmp):'')}${kpi('Cups',p.cups)}${S.t=='p'?kpi('Break-even revenue',rm(gmp>0?fx/(gmp/100):0)):''}</div>`;
   const pm=S.pm?`<p class=note>${esc(S.pm)}</p>`:'';
   S.pm='';
   const view={h:vH,d:vD,fo:vFo,i:vI,s:vS,f:vF,p:vP}[S.t]();
